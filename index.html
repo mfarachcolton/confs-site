@@ -182,7 +182,10 @@ body[data-part="closed"] .legend { display: none !important; }
   function fmt(d) { var x = parse(d); return x ? MONTHS[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear() : "—"; }
   // Console embedding: show one part; jumps into another part switch to it and tell the console's tabs.
   var qp = new URLSearchParams(location.search).get("part");
-  if (["theory", "applied", "closed"].indexOf(qp) >= 0) document.body.setAttribute("data-part", qp);
+  if (["theory", "applied", "closed"].indexOf(qp) >= 0) {
+    document.body.setAttribute("data-part", qp);
+    var bt = document.createElement("base"); bt.target = "_blank"; document.head.appendChild(bt);   // links leave the frame
+  }
   window.confsShow = function (p) { document.body.setAttribute("data-part", p); window.scrollTo(0, 0); };
   function showPart(p) {
     if (!document.body.hasAttribute("data-part") || document.body.getAttribute("data-part") === p) return;
