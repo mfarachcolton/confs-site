@@ -127,7 +127,7 @@ tr[id] { scroll-margin-top: 64px; }
   td.hotel > * { grid-column: 2; }
   td.hotel .sub { display: block; margin-left: 0; }
 }
-/* Embedded in the console (index.html?part=theory|applied|closed): one part at a time, no site header. */
+/* Embedded in the console (index.html?part=planned|theory|applied|closed): one part at a time, no site header. */
 body[data-part] > header, body[data-part] main > h1 { display: none !important; }
 body[data-part="theory"] #h-applied, body[data-part="theory"] #upcoming-applied,
 body[data-part="applied"] #h-theory, body[data-part="applied"] #upcoming-theory,
@@ -136,6 +136,10 @@ body[data-part="applied"] #closed-h, body[data-part="applied"] #closed,
 body[data-part="closed"] #h-theory, body[data-part="closed"] #upcoming-theory,
 body[data-part="closed"] #h-applied, body[data-part="closed"] #upcoming-applied,
 body[data-part="closed"] .legend { display: none !important; }
+body:not([data-part="planned"]) #planned-h, body:not([data-part="planned"]) #planned,
+body[data-part="planned"] #h-theory, body[data-part="planned"] #upcoming-theory,
+body[data-part="planned"] #h-applied, body[data-part="planned"] #upcoming-applied,
+body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display: none !important; }
 </style>
 </head>
 <body>
@@ -149,6 +153,12 @@ body[data-part="closed"] .legend { display: none !important; }
 <main class="wrap">
   <h1>Conference Deadlines</h1>
   <p class="legend"><span class="est">est.</span> = call for papers not yet out; dates projected from the previous edition. <span class="last">2/4</span> = the second of four submission cycles for this edition (each cycle has its own row); <span class="last">1/1</span> = the only submission deadline. Rebuttal: the period when authors can respond to reviews; — = none listed. Click a notification date to jump to the deadlines that follow it (where to send a paper next); the month list jumps to the deadlines in a month, and its Notifications part to the decisions due in a month.</p>
+
+  <h2 class="area" id="planned-h">Planned submissions</h2>
+  <table id="planned" class="upcoming">
+    <thead><tr><th>Conference</th><th>Submission deadline</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Conference dates</th></tr></thead>
+    <tbody></tbody>
+  </table>
 
   <h2 class="area" id="h-theory">Theory</h2>
   <table id="upcoming-theory" class="upcoming">
@@ -182,7 +192,7 @@ body[data-part="closed"] .legend { display: none !important; }
   function fmt(d) { var x = parse(d); return x ? MONTHS[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear() : "—"; }
   // Console embedding: show one part; jumps into another part switch to it and tell the console's tabs.
   var qp = new URLSearchParams(location.search).get("part");
-  if (["theory", "applied", "closed"].indexOf(qp) >= 0) {
+  if (["planned", "theory", "applied", "closed"].indexOf(qp) >= 0) {
     document.body.setAttribute("data-part", qp);
     var bt = document.createElement("base"); bt.target = "_blank"; document.head.appendChild(bt);   // links leave the frame
   }
@@ -476,6 +486,11 @@ body[data-part="closed"] .legend { display: none !important; }
         t.hidden = document.getElementById("h-" + a).hidden = !inArea.length;
       });
       fill("closed", closed);
+      // Console "Deadlines" tab: every conference with a planned submission, theory and applied together.
+      var pl = shown.filter(function (c) { return c.my_planned && c.my_planned.length; });
+      document.querySelector("#planned tbody").innerHTML = pl.length ? pl.map(function (c) { return row(c, now, false); }).join("") :
+        '<tr><td colspan="6">No planned submissions.</td></tr>';
+      document.querySelectorAll("#planned tr[id]").forEach(function (r) { r.removeAttribute("id"); });   // ids stay unique
       buildNav(rows.filter(function (c) { return parse(c.deadline) >= now; }), closed);
       document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(mineRow).join(""));
       document.getElementById("closed").hidden = document.getElementById("closed-h").hidden = !(closed.length || mine.length);
