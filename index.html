@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conference Deadlines</title>
+<meta name="description" content="Upcoming conference submission deadlines, with notification dates and locations.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbfaf7; --fg: #1d1b19; --muted: #6b665f; --rule: #e4e0d8;
+  --accent: #57068c; --accent-soft: #f1eaf6; --soon: #a3360f; --soon-soft: #fbece5;
+  --serif: "Source Serif 4", Georgia, serif;
+  --sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #161514; --fg: #ece8e1; --muted: #a19b92; --rule: #2f2c29;
+    --accent: #c9a2e6; --accent-soft: #2a2132; --soon: #f0a07e; --soon-soft: #3a2219;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 var(--sans); }
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+header { border-bottom: 1px solid var(--rule); }
+header .wrap { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; flex-wrap: wrap; padding-top: 18px; padding-bottom: 14px; }
+.brand { font-weight: 600; font-size: 15px; color: var(--fg); }
+header nav { font-size: 14px; }
+h1 { font: 600 38px/1.15 var(--serif); letter-spacing: -.01em; margin: 48px 0 8px; }
+.lede { color: var(--muted); margin: 0 0 28px; max-width: 680px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); padding: 10px 12px; border-bottom: 1px solid var(--rule); }
+td { padding: 14px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+td.conf a { font: 600 18px/1.3 var(--serif); }
+td.conf .full { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.date { white-space: nowrap; }
+.sub { display: block; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.dl-item { display: block; }
+.dl-item + .dl-item { margin-top: 12px; }
+.kind { display: block; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.dl-item.done .kind, .dl-item.done .d, .dl-item.done .sub { color: var(--muted); }
+.left { display: block; width: fit-content; margin-top: 4px; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
+.left.soon { background: var(--soon-soft); color: var(--soon); }
+.est { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+tr.estimated td.dl .d, tr.estimated td.rb .d, tr.estimated td.nt .d { color: var(--muted); font-style: italic; }
+footer { margin: 48px 0; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--muted); }
+h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); margin: 44px 0 6px; }
+.hide-btn { display: block; margin-top: 6px; padding: 2px 8px; font: 600 12px/1.4 var(--sans); color: var(--muted); background: transparent; border: 1px solid var(--rule); border-radius: 4px; cursor: pointer; }
+.hide-btn:hover { color: var(--fg); border-color: var(--muted); }
+tr.is-hidden td { opacity: .55; }
+#hidden-bar { margin: 16px 0 0; font-size: 13px; color: var(--muted); }
+#hidden-bar .hide-btn { display: inline-block; margin: 0 0 0 8px; }
+.legend { font-size: 13px; color: var(--muted); margin: 14px 0 24px; }
+td.conf a.last { font: 600 11px/1.5 var(--sans); text-decoration: none; }
+a.last:hover { text-decoration: underline; }
+tr.flash td { background: var(--soon-soft); transition: background 1.5s; }
+.last { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soon); background: var(--soon-soft); border-radius: 4px; padding: 0 5px; margin-left: 6px; white-space: nowrap; }
+.mine { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
+.papers { margin: 0; padding: 0; list-style: none; }
+.papers li + li { margin-top: 10px; }
+.papers .title { display: block; font: 600 15px/1.35 var(--serif); }
+.papers .authors { display: block; font-size: 13px; color: var(--muted); }
+.papers .talk { display: block; width: fit-content; margin-top: 3px; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
+.papers .talk.tba { background: none; padding: 0; font-weight: 400; color: var(--muted); font-style: italic; }
+.papers.invited { margin-bottom: 12px; }
+.papers.invited .kind { color: var(--accent); }
+.papers .untitled { font: italic 400 14px var(--sans); color: var(--muted); }
+.papers .num { font: 400 13px var(--sans); color: var(--muted); }
+tr.subs td { padding-top: 0; }
+tr:has(+ tr.subs) td { border-bottom: 0; }
+tr.subs .kind { margin-bottom: 4px; }
+tr.subs .gap { display: block; height: 12px; }
+@media (max-width: 960px) { tr.subs td.pp > * { grid-column: 2; } }
+tbody.later-toggle td { padding: 14px 12px; }
+tbody.later-toggle .hide-btn { margin: 0; color: var(--accent); }
+h2.area { margin-top: 28px; }
+td.hotel .sub { white-space: normal; }
+a.after { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+a.after:hover { color: var(--accent); }
+/* Month navigation: horizontal strip on narrow screens, left sidebar on wide ones. */
+#months { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule);
+  display: flex; align-items: center; gap: 4px 14px; overflow-x: auto; padding: 8px 16px; font-size: 13px; white-space: nowrap; }
+#months .mh { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+#months .mh .key { display: block; text-transform: none; letter-spacing: 0; font-weight: 400; }
+#months .yr { font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: .06em; }
+#months .m { display: flex; align-items: baseline; gap: 6px; padding: 1px 6px; border-radius: 4px; }
+#months .m.active { background: var(--soon-soft); }
+#months .mn { min-width: 2.2em; font-weight: 600; }
+#months a { font-size: 12px; font-variant-numeric: tabular-nums; }
+#months .none { font-size: 12px; color: var(--rule); }
+#months .mh.sec { margin-left: 10px; }
+@media (min-width: 1200px) { #months .mh.sec { margin-left: 0; } }
+tr[id] { scroll-margin-top: 64px; }
+@media (min-width: 1200px) {
+  #months { position: fixed; top: 84px; bottom: 16px; left: max(12px, calc(50vw - 520px - 172px)); width: 160px;
+    display: block; overflow-y: auto; overflow-x: hidden; border: 0; padding: 0; background: transparent; }
+  #months .mh { margin-bottom: 10px; }
+  #months .mh.sec { margin-top: 22px; }
+  #months .yr { margin: 12px 0 2px 6px; }
+  #months .m + .m { margin-top: 1px; }
+  tr[id] { scroll-margin-top: 16px; }
+}
+@media (min-width: 1200px) and (max-width: 1383px) {
+  .wrap { margin-left: 184px; margin-right: 0; }
+}
+
+@media (max-width: 960px) {
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 30px; margin-top: 32px; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tr { border-bottom: 1px solid var(--rule); padding: 12px 0; }
+  td { border: 0; padding: 3px 0; }
+  td[data-label]::before { content: attr(data-label); display: inline-block; width: 104px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .sub { display: inline; margin-left: 6px; white-space: normal; }
+  td.dl { display: grid; grid-template-columns: 104px 1fr; }
+  td.dl .dl-item { grid-column: 2; }
+  td.dl .dl-item:first-of-type { grid-row: 1; }
+  td.pp { display: grid; grid-template-columns: 104px 1fr; padding: 6px 0; }
+  td.pp .papers { grid-column: 2; }
+  td.hotel { display: grid; grid-template-columns: 104px 1fr; }
+  td.hotel > * { grid-column: 2; }
+  td.hotel .sub { display: block; margin-left: 0; }
+}
+/* Embedded in the console (index.html?part=theory|applied|closed): one part at a time, no site header. */
+body[data-part] > header, body[data-part] main > h1 { display: none !important; }
+body[data-part="theory"] #h-applied, body[data-part="theory"] #upcoming-applied,
+body[data-part="applied"] #h-theory, body[data-part="applied"] #upcoming-theory,
+body[data-part="theory"] #closed-h, body[data-part="theory"] #closed,
+body[data-part="applied"] #closed-h, body[data-part="applied"] #closed,
+body[data-part="closed"] #h-theory, body[data-part="closed"] #upcoming-theory,
+body[data-part="closed"] #h-applied, body[data-part="closed"] #upcoming-applied,
+body[data-part="closed"] .legend { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <a class="brand" href="https://www.farach-colton.com">Martín Farach-Colton</a>
+    <nav><a href="https://www.farach-colton.com">Home</a></nav>
+  </div>
+</header>
+<nav id="months" aria-label="Paper deadlines and notifications by month" hidden></nav>
+<main class="wrap">
+  <h1>Conference Deadlines</h1>
+  <p class="legend"><span class="est">est.</span> = call for papers not yet out; dates projected from the previous edition. <span class="last">2/4</span> = the second of four submission cycles for this edition (each cycle has its own row); <span class="last">1/1</span> = the only submission deadline. Rebuttal: the period when authors can respond to reviews; — = none listed. Click a notification date to jump to the deadlines that follow it (where to send a paper next); the month list jumps to the deadlines in a month, and its Notifications part to the decisions due in a month.</p>
+
+  <h2 class="area" id="h-theory">Theory</h2>
+  <table id="upcoming-theory" class="upcoming">
+    <thead><tr><th>Conference</th><th>Submission deadline</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Conference dates</th></tr></thead>
+    <tbody></tbody>
+    <tbody class="later-toggle"><tr><td colspan="6"><button type="button" class="hide-btn toggle-later" data-area="theory"></button></td></tr></tbody>
+    <tbody class="later" hidden></tbody>
+  </table>
+
+  <h2 class="area" id="h-applied">Applied</h2>
+  <table id="upcoming-applied" class="upcoming">
+    <thead><tr><th>Conference</th><th>Submission deadline</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Conference dates</th></tr></thead>
+    <tbody></tbody>
+    <tbody class="later-toggle"><tr><td colspan="6"><button type="button" class="hide-btn toggle-later" data-area="applied"></button></td></tr></tbody>
+    <tbody class="later" hidden></tbody>
+  </table>
+
+  <h2 id="closed-h">Submission deadline passed</h2>
+  <table id="closed">
+    <thead><tr><th>Conference</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Hotel</th><th>Conference dates</th></tr></thead>
+    <tbody></tbody>
+  </table>
+  <p id="hidden-bar" hidden></p>
+</main>
+<div class="wrap"><footer id="updated">Loading…</footer></div>
+
+<script>
+(function () {
+  var MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  function parse(d) { if (!d) return null; var p = d.split("-"); return new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])); }
+  function fmt(d) { var x = parse(d); return x ? MONTHS[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear() : "—"; }
+  // Console embedding: show one part; jumps into another part switch to it and tell the console's tabs.
+  var qp = new URLSearchParams(location.search).get("part");
+  if (["theory", "applied", "closed"].indexOf(qp) >= 0) document.body.setAttribute("data-part", qp);
+  window.confsShow = function (p) { document.body.setAttribute("data-part", p); window.scrollTo(0, 0); };
+  function showPart(p) {
+    if (!document.body.hasAttribute("data-part") || document.body.getAttribute("data-part") === p) return;
+    document.body.setAttribute("data-part", p);
+    try { parent.postMessage({ confsPart: p }, location.origin); } catch (e) {}
+  }
+  function today() { var n = new Date(); return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function range(r) {
+    if (!r) return "—";
+    var m = String(r).match(/(\d{4}-\d{2}-\d{2})\s*(?:to|–|-{1,2})\s*(\d{4}-\d{2}-\d{2})/);
+    if (!m) return esc(r);
+    var a = parse(m[1]), b = parse(m[2]);
+    if (a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth())
+      return MONTHS[a.getUTCMonth()] + " " + a.getUTCDate() + "–" + b.getUTCDate() + ", " + a.getUTCFullYear();
+    return MONTHS[a.getUTCMonth()] + " " + a.getUTCDate() + " – " + MONTHS[b.getUTCMonth()] + " " + b.getUTCDate() + ", " + b.getUTCFullYear();
+  }
+  // Theory vs. applied split of the upcoming-deadlines table; any series not listed here is applied.
+  var THEORY = ["STOC","FOCS","SODA","SOSA","ICALP","ESA","ITCS","LATIN","COLT","PODC","SPAA","PODS"];
+  function area(c) { return THEORY.indexOf(c.acronym) >= 0 ? "theory" : "applied"; }
+  var AREAS = ["theory", "applied"];
+  function keep(c) { return !!(c.pc || (c.my_submissions && c.my_submissions.length) || (c.my_planned && c.my_planned.length)); }
+  // A rolling series (VLDB) is hidden a whole volume at a time, other series one row (cycle) at a time.
+  function key(c) { return c.acronym + "|" + c.year + "|" + (c.rolling ? "rolling" : c.deadline); }
+  function hotelCell(c) {
+    var h = c.hotel;
+    if (!h) return '<td data-label="Hotel">—</td>';
+    return '<td class="hotel" data-label="Hotel">' +
+      (h.url ? '<a href="' + esc(h.url) + '" target="_blank" rel="noopener">' + esc(h.name) + "</a>" : esc(h.name)) +
+      (h.note ? '<span class="sub">' + esc(h.note) + "</span>" : "") + "</td>";
+  }
+  function rowId(acr, year, cycle) { return ("r-" + acr + "-" + year + "-" + cycle).replace(/[^A-Za-z0-9-]/g, "_"); }
+  var targets = {};  // ids of rows that are shown somewhere on the page (possibly collapsed or hidden)
+  // The n/total badge links to cycle n+1 of the same edition; the last cycle links to cycle 1 of the next edition.
+  function nextId(c) {
+    if (c.cycle < c.cycles) { var id = rowId(c.acronym, c.year, c.cycle + 1); return targets[id] ? id : null; }
+    var best = null;
+    Object.keys(targets).forEach(function (k) {
+      var t = targets[k];
+      if (t.acronym === c.acronym && +t.year > +c.year && t.cycle === 1 && (!best || +t.year < +best.year)) best = t;
+    });
+    return best ? rowId(best.acronym, best.year, 1) : null;
+  }
+  // Rolling series (VLDB: monthly deadlines) show one upcoming row; its badge steps to the next deadline in place.
+  var rollNext = {};
+  function cycleBadge(c) {
+    if (typeof c.cycle !== "number" || !c.cycles) return "";
+    if (c.rolling) {
+      var lbl = c.cycle + "/" + c.cycles, ttl = "Monthly deadline " + c.cycle + " of " + c.cycles;
+      return rollNext[c.acronym] ?
+        '<a class="last" href="#" data-roll="' + esc(c.acronym) + '" title="' + ttl + ' — show the next monthly deadline">' + lbl + "</a>" :
+        '<span class="last" title="' + ttl + '">' + lbl + "</span>";
+    }
+    var id = nextId(c), label = c.cycle + "/" + c.cycles, title = "Submission cycle " + c.cycle + " of " + c.cycles;
+    if (!id) return '<span class="last" title="' + title + '">' + label + "</span>";
+    return '<a class="last" href="#' + id + '" data-goto="' + id + '" title="' + title + " — go to the " +
+      (c.cycle < c.cycles ? "next cycle" : "next edition") + '">' + label + "</a>";
+  }
+  function row(c, now, isHidden, closed) {
+    var est = c.status === "estimated";
+    function left(d) {
+      var days = Math.round((parse(d) - now) / 864e5);
+      if (days < 0) return parse(c.deadline) < now ? "" : '<span class="left">passed</span>';
+      return '<span class="left' + (days <= 14 ? " soon" : "") + '">' +
+        (days === 0 ? "today" : days === 1 ? "1 day left" : days + " days left") + "</span>";
+    }
+    function item(kind, d, tz) {
+      var done = parse(d) < now;
+      return '<span class="dl-item' + (done ? " done" : "") + '">' +
+        (kind ? '<span class="kind">' + kind + "</span>" : "") +
+        '<span class="d">' + fmt(d) + "</span>" +
+        (tz ? '<span class="sub">' + esc(tz) + "</span>" : "") + left(d) + "</span>";
+    }
+    var deadlines = c.abstract_deadline ?
+      item("Abstract", c.abstract_deadline, c.abstract_tz) + item("Paper", c.deadline, c.deadline_tz) :
+      item("", c.deadline, c.deadline_tz);
+    var btn = !keep(c) ?
+      '<button type="button" class="hide-btn" data-key="' + esc(key(c)) + '">' + (isHidden ? "Unhide" : "Hide") + "</button>" : "";
+    return '<tr id="' + rowId(c.acronym, c.year, c.cycle) + '" class="' + (est ? "estimated" : "") + (isHidden ? " is-hidden" : "") + '">' +
+      '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
+        (est ? '<span class="est">est.</span>' : "") + cycleBadge(c) + (c.pc ? '<span class="mine">On PC</span>' : "") + '<span class="full">' + (c.pc && c.pc !== "PC member" ? esc(c.pc) + " · " : "") + esc(c.full_name) + "</span>" + btn + "</td>" +
+      (closed ? "" : '<td class="dl date" data-label="Deadline">' + deadlines + "</td>") +
+      '<td class="rb date" data-label="Rebuttal"><span class="d">' + range(c.rebuttal) + "</span></td>" +
+      '<td class="nt date" data-label="Notification"><span class="d">' + (c.notification ?
+        '<a href="#" class="after" data-after="' + esc(c.notification) + '" data-area="' + area(c) + '" title="Jump to ' + area(c) + ' deadlines after this notification">' + fmt(c.notification) + "</a>" :
+        fmt(c.notification)) + "</span></td>" +
+      '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" +
+      (closed ? hotelCell(c) : "") +
+      '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>" + subsRow(c, isHidden);
+  }
+  function paperList(list, talk) {
+    return '<ul class="papers">' + list.map(function (p) {
+      var t = p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : esc(p.title);
+      return '<li><span class="title">' + t + (p.number ? ' <span class="num">#' + esc(p.number) + "</span>" : "") +
+        '</span><span class="authors">' + esc(p.authors.join(", ")) + "</span>" + (talk ? talkLine(p.talk) : "") + "</li>";
+    }).join("") + "</ul>";
+  }
+  function invitedList(list) {
+    if (!list || !list.length) return "";
+    return '<ul class="papers invited">' + list.map(function (v) {
+      return '<li><span class="kind">' + esc(v.kind || "Invited talk") + '</span><span class="title">' +
+        (v.title ? esc(v.title) : '<span class="untitled">Title not posted yet</span>') + "</span>" + talkLine(v.talk) + "</li>";
+    }).join("") + "</ul>";
+  }
+  function talkLine(t) {
+    if (!t || !t.date) return '<span class="talk tba">Talk: schedule not posted yet</span>';
+    var d = parse(t.date);
+    return '<span class="talk">Talk: ' + ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][d.getUTCDay()] + ", " +
+      MONTHS[d.getUTCMonth()] + " " + d.getUTCDate() + (t.time ? ", " + esc(t.time) : "") +
+      (t.session ? " · " + esc(t.session) : "") + (t.room ? " · " + esc(t.room) : "") + "</span>";
+  }
+  function subsRow(c, isHidden) {
+    var parts = [];
+    if (c.my_submissions && c.my_submissions.length)
+      parts.push('<span class="kind">My submissions</span>' + paperList(c.my_submissions));
+    if (c.my_planned && c.my_planned.length)
+      parts.push('<span class="kind">Planning to submit</span>' + paperList(c.my_planned));
+    if (!parts.length) return "";
+    return '<tr class="subs' + (isHidden ? " is-hidden" : "") + '"><td></td><td class="pp" colspan="5" data-label="Mine">' +
+      parts.join('<span class="gap"></span>') + "</td></tr>";
+  }
+  function endDate(r) { var m = String(r || "").match(/\d{4}-\d{2}-\d{2}/g); return m ? parse(m[m.length - 1]) : null; }
+  function mineRow(c) {
+    return '<tr class="mine-row">' +
+      '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
+        '<span class="mine">' + (c.papers && c.papers.length ? "My papers" : "Invited talk") + '</span><span class="full">' + esc(c.full_name) + "</span></td>" +
+      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + invitedList(c.invited) + paperList(c.papers || [], true) + "</td>" +
+      '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" + hotelCell(c) +
+      '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
+  }
+  fetch("confs.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (data) {
+    var now = today();
+    var mine = (data.my_papers || []).filter(function (c) { var e = endDate(c.conf_dates); return !e || e >= now; })
+      .sort(function (a, b) { return (endDate(a.conf_dates) || 0) - (endDate(b.conf_dates) || 0); });
+    var list = data.conferences.filter(function (c) { return c.deadline; })
+      .sort(function (a, b) { return parse(a.deadline) - parse(b.deadline); });
+    var shown = list.filter(function (c) { return parse(c.deadline) >= now || !c.notification || parse(c.notification) >= now; });
+    if (data.public) shown = shown.filter(function (c) { return parse(c.deadline) >= now; });   // public copy: upcoming deadlines only
+    var nd = new Date(now), horizon = Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth() + 6, nd.getUTCDate());
+    var STORE = "hiddenConferences", showHidden = false, hiddenKeys = [], showLater = {}, rollOffset = {};
+    AREAS.forEach(function (a) { try { showLater[a] = localStorage.getItem("showLater-" + a) === "1"; } catch (e) {} });
+    function setLater(a, v) { showLater[a] = v; try { localStorage.setItem("showLater-" + a, v ? "1" : "0"); } catch (e) {} }
+    try { hiddenKeys = JSON.parse(localStorage.getItem(STORE)) || []; } catch (e) {}
+    function isHidden(c) { return !keep(c) && hiddenKeys.indexOf(key(c)) >= 0; }
+    var activeMonth = null;
+    function monthKey(d) { return d.slice(0, 7); }
+    function buildNav(upcoming, closed) {
+      var m = {}, keys = [];
+      upcoming.forEach(function (c) {
+        var k = monthKey(c.deadline), a = area(c);
+        if (!m[k]) { m[k] = { theory: 0, applied: 0 }; keys.push(k); }
+        m[k][a]++;
+      });
+      keys.sort();
+      var nav = document.getElementById("months"), html = '<div class="mh">Paper deadlines<span class="key">T = theory, A = applied</span></div>', yr = null;
+      keys.forEach(function (k) {
+        var y = k.slice(0, 4), mo = +k.slice(5, 7) - 1;
+        if (y !== yr) { html += '<div class="yr">' + y + "</div>"; yr = y; }
+        html += '<div class="m' + (k === activeMonth ? " active" : "") + '" data-m="' + k + '"><span class="mn">' + MONTHS[mo] + "</span>" +
+          AREAS.map(function (a) {
+            var n = m[k][a], L = a === "theory" ? "T" : "A";
+            return n ? '<a href="#" data-jump="' + a + '" data-from="' + k + '-01" title="' + n + " " + a + " deadline" + (n > 1 ? "s" : "") + " in " + MONTHS[mo] + " " + y + '">' + L + " " + n + "</a>" :
+              '<span class="none">' + L + " 0</span>";
+          }).join("") + "</div>";
+      });
+      // Second table: months in which decisions come out.
+      var nm = {}, nkeys = [];
+      closed.forEach(function (c) {
+        if (!c.notification) return;
+        var k = monthKey(c.notification);
+        if (!nm[k]) { nm[k] = 0; nkeys.push(k); }
+        nm[k]++;
+      });
+      nkeys.sort();
+      if (nkeys.length) {
+        html += '<div class="mh sec">Notifications<span class="key">submission deadline passed</span></div>';
+        yr = null;
+        nkeys.forEach(function (k) {
+          var y = k.slice(0, 4), mo = +k.slice(5, 7) - 1, n = nm[k];
+          if (y !== yr) { html += '<div class="yr">' + y + "</div>"; yr = y; }
+          html += '<div class="m' + ("n" + k === activeMonth ? " active" : "") + '" data-m="n' + k + '"><span class="mn">' + MONTHS[mo] + "</span>" +
+            '<a href="#" data-notif="' + k + '" title="' + n + " notification" + (n > 1 ? "s" : "") + " in " + MONTHS[mo] + " " + y + '">' +
+            n + " decision" + (n > 1 ? "s" : "") + "</a></div>";
+        });
+      }
+      nav.innerHTML = html;
+      nav.hidden = !keys.length && !nkeys.length;
+    }
+    // Show the first deadlines on or after `from` in the given area's table: rolling series step to that month,
+    // the collapsed section opens if needed, and the matching month is marked in the navigation.
+    function jump(a, from, flashMonth) {
+      showPart(a);
+      var f = parse(from);
+      var rl = {};
+      shown.forEach(function (c) { if (c.rolling && parse(c.deadline) >= now) (rl[c.acronym] = rl[c.acronym] || []).push(c); });
+      Object.keys(rl).forEach(function (acr) {
+        var l = rl[acr], i = 0;
+        while (i < l.length - 1 && parse(l[i].deadline) < f) i++;
+        rollOffset[acr] = i;
+      });
+      var t = document.getElementById("upcoming-" + a);
+      function first() {
+        var hit = null;
+        t.querySelectorAll("tr[id]").forEach(function (r) {
+          var c = targets[r.id];
+          if (!hit && c && parse(c.deadline) >= f) hit = r;
+        });
+        return hit;
+      }
+      render();
+      var r = first();
+      if (r && r.closest("tbody").hidden) { setLater(a, true); render(); r = first(); }
+      var c = r && targets[r.id];
+      activeMonth = c ? monthKey(c.deadline) : monthKey(from);
+      render();
+      r = first();
+      document.querySelectorAll("#months .m").forEach(function (m) {
+        m.classList.toggle("active", m.getAttribute("data-m") === activeMonth);
+        if (m.getAttribute("data-m") === activeMonth) m.scrollIntoView({ block: "nearest", inline: "center" });
+      });
+      if (!r) { t.scrollIntoView({ block: "end" }); return; }
+      r.scrollIntoView({ block: "start" });
+      var rowsToFlash = [r];
+      if (flashMonth) t.querySelectorAll("tr[id]").forEach(function (x) {
+        var cx = targets[x.id]; if (x !== r && cx && monthKey(cx.deadline) === activeMonth) rowsToFlash.push(x);
+      });
+      rowsToFlash.forEach(function (x) { x.classList.add("flash"); setTimeout(function () { x.classList.remove("flash"); }, 1600); });
+    }
+    // Show the second-table rows whose notification falls in month k.
+    function jumpNotif(k) {
+      showPart("closed");
+      activeMonth = "n" + k;
+      render();
+      document.querySelectorAll("#months .m").forEach(function (m) {
+        m.classList.toggle("active", m.getAttribute("data-m") === activeMonth);
+        if (m.getAttribute("data-m") === activeMonth) m.scrollIntoView({ block: "nearest", inline: "center" });
+      });
+      var hits = [];
+      document.querySelectorAll("#closed tr[id]").forEach(function (r) {
+        var c = targets[r.id]; if (c && c.notification && monthKey(c.notification) === k) hits.push(r);
+      });
+      if (!hits.length) return;
+      hits[0].scrollIntoView({ block: "start" });
+      hits.forEach(function (x) { x.classList.add("flash"); setTimeout(function () { x.classList.remove("flash"); }, 1600); });
+    }
+    document.getElementById("months").addEventListener("click", function (e) {
+      var nk = e.target.getAttribute && e.target.getAttribute("data-notif");
+      if (nk) { e.preventDefault(); jumpNotif(nk); return; }
+      var a = e.target.getAttribute && e.target.getAttribute("data-jump");
+      if (!a) return;
+      e.preventDefault();
+      jump(a, e.target.getAttribute("data-from"), true);
+    });
+    function render() {
+      var rows = shown.filter(function (c) { return showHidden || !isHidden(c); });
+      function fill(id, list) { document.querySelector("#" + id + " tbody").innerHTML = list.map(function (c) { return row(c, now, isHidden(c), true); }).join(""); }
+      // In the second table, an earlier cycle of an edition is hidden unless I submitted to it.
+      function closedOk(c) {
+        var subs = c.my_submissions && c.my_submissions.length;
+        return parse(c.deadline) < now && (subs || !(c.rolling || c.cycle < c.cycles));
+      }
+      var closed = rows.filter(closedOk);
+      var open = rows.filter(function (c) { return parse(c.deadline) >= now; });
+      // Keep only the selected upcoming row of each rolling series.
+      var rollList = {};
+      open.forEach(function (c) { if (c.rolling) (rollList[c.acronym] = rollList[c.acronym] || []).push(c); });
+      var rollPick = [];
+      Object.keys(rollList).forEach(function (a) {
+        var l = rollList[a], i = Math.min(rollOffset[a] || 0, l.length - 1);
+        rollOffset[a] = i; rollPick.push(l[i]); rollNext[a] = i + 1 < l.length;
+      });
+      open = open.filter(function (c) { return !c.rolling || rollPick.indexOf(c) >= 0; });
+      targets = {};
+      shown.filter(function (c) { return (parse(c.deadline) >= now && !c.rolling) || rollPick.indexOf(c) >= 0 || closedOk(c); })
+        .forEach(function (c) { targets[rowId(c.acronym, c.year, c.cycle)] = c; });
+      function html(list) { return list.map(function (c) { return row(c, now, isHidden(c)); }).join(""); }
+      AREAS.forEach(function (a) {
+        var t = document.getElementById("upcoming-" + a), inArea = open.filter(function (c) { return area(c) === a; });
+        t.tBodies[0].innerHTML = html(inArea.filter(function (c) { return parse(c.deadline) <= horizon; }));
+        var later = inArea.filter(function (c) { return parse(c.deadline) > horizon; });
+        var lt = t.querySelector("tbody.later");
+        lt.innerHTML = html(later);
+        lt.hidden = !showLater[a];
+        t.querySelector("tbody.later-toggle").hidden = !later.length;
+        t.querySelector(".toggle-later").textContent = showLater[a] ?
+          "Hide deadlines more than 6 months away" :
+          "Show " + later.length + (later.length === 1 ? " conference" : " conferences") + " with deadlines more than 6 months away";
+        t.hidden = document.getElementById("h-" + a).hidden = !inArea.length;
+      });
+      fill("closed", closed);
+      buildNav(rows.filter(function (c) { return parse(c.deadline) >= now; }), closed);
+      document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(mineRow).join(""));
+      document.getElementById("closed").hidden = document.getElementById("closed-h").hidden = !(closed.length || mine.length);
+      var n = shown.filter(isHidden).length, bar = document.getElementById("hidden-bar");
+      if (!n) showHidden = false;
+      bar.hidden = !n;
+      bar.innerHTML = n + " hidden" + '<button type="button" class="hide-btn" id="toggle-hidden">' + (showHidden ? "Don't show" : "Show") + "</button>";
+    }
+    document.querySelectorAll(".toggle-later").forEach(function (b) {
+      b.addEventListener("click", function () { var a = b.getAttribute("data-area"); setLater(a, !showLater[a]); render(); });
+    });
+    document.querySelector("main").addEventListener("click", function (e) {
+      var af = e.target.getAttribute && e.target.getAttribute("data-after");
+      if (af) {
+        e.preventDefault();
+        var d1 = new Date(parse(af).getTime() + 864e5);
+        jump(e.target.getAttribute("data-area"), d1.toISOString().slice(0, 10), false);
+        return;
+      }
+      var ro = e.target.getAttribute && e.target.getAttribute("data-roll");
+      if (ro) {
+        e.preventDefault();
+        var before = e.target.closest("tr").getBoundingClientRect().top;
+        rollOffset[ro] = (rollOffset[ro] || 0) + 1;
+        render();
+        function picked() {
+          var x = null;
+          document.querySelectorAll("tr[id^='r-" + ro + "-']").forEach(function (r) { if (!x && r.closest("table").classList.contains("upcoming")) x = r; });
+          return x;
+        }
+        var row2 = picked();
+        if (row2 && row2.closest("tbody").hidden) { setLater(area({ acronym: ro }), true); render(); row2 = picked(); }
+        if (row2) {
+          window.scrollBy(0, row2.getBoundingClientRect().top - before);
+          row2.classList.add("flash");
+          setTimeout(function () { row2.classList.remove("flash"); }, 1500);
+        }
+        return;
+      }
+      var g = e.target.getAttribute && e.target.getAttribute("data-goto");
+      if (g) {
+        e.preventDefault();
+        var t = targets[g];
+        if (t && isHidden(t)) showHidden = true;
+        if (t && parse(t.deadline) > horizon) setLater(area(t), true);
+        if (t) showPart(parse(t.deadline) >= now ? area(t) : "closed");
+        render();
+        var el = document.getElementById(g);
+        if (el) {
+          el.scrollIntoView({ block: "center" });
+          history.replaceState(null, "", "#" + g);
+          el.classList.add("flash");
+          setTimeout(function () { el.classList.remove("flash"); }, 1500);
+        }
+        return;
+      }
+      var k = e.target.getAttribute && e.target.getAttribute("data-key");
+      if (!k) return;
+      var i = hiddenKeys.indexOf(k);
+      if (i >= 0) hiddenKeys.splice(i, 1); else hiddenKeys.push(k);
+      try { localStorage.setItem(STORE, JSON.stringify(hiddenKeys)); } catch (e2) {}
+      render();
+    });
+    document.getElementById("hidden-bar").addEventListener("click", function (e) {
+      if (e.target.id === "toggle-hidden") { showHidden = !showHidden; render(); }
+    });
+    render();
+    document.getElementById("updated").textContent = "Last updated " + fmt(data.updated) + ". Updated weekly.";
+  }).catch(function () {
+    document.getElementById("updated").textContent = "Could not load the conference list.";
+  });
+})();
+</script>
+</body>
+</html>
