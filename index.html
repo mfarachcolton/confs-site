@@ -311,7 +311,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
   function subsRow(c, isHidden) {
     var parts = [];
     if (c.my_submissions && c.my_submissions.length)
-      parts.push('<span class="kind">My submissions</span>' + paperList(c.my_submissions));
+      parts.push('<span class="kind">Submissions</span>' + paperList(c.my_submissions));
     if (c.my_planned && c.my_planned.length)
       parts.push('<span class="kind">Planning to submit</span>' + paperList(c.my_planned));
     if (!parts.length) return "";
@@ -322,7 +322,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
   function mineRow(c) {
     return '<tr class="mine-row">' +
       '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
-        '<span class="mine">' + (c.papers && c.papers.length ? "My papers" : "Invited talk") + '</span><span class="full">' + esc(c.full_name) + "</span></td>" +
+        (c.papers && c.papers.length ? "" : '<span class="mine">Invited talk</span>') + '<span class="full">' + esc(c.full_name) + "</span></td>" +
       '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + invitedList(c.invited) + paperList(c.papers || [], true) + "</td>" +
       '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" + hotelCell(c) +
       '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
