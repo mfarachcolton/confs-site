@@ -65,6 +65,7 @@ tr.flash td { background: var(--soon-soft); transition: background 1.5s; }
 .papers li + li { margin-top: 10px; }
 .papers .title { display: block; font: 600 15px/1.35 var(--serif); }
 .papers .authors { display: block; font-size: 13px; color: var(--muted); }
+.papers .authors .speaker { color: #d62828; font-weight: 700; }
 .papers .talk { display: block; width: fit-content; margin-top: 3px; font-size: 12px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--fg); }
 .papers .talk.tba { background: none; padding: 0; font-weight: 400; color: var(--muted); font-style: italic; }
 .papers.invited { margin-bottom: 12px; }
@@ -290,7 +291,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     return '<ul class="papers">' + list.map(function (p) {
       var t = p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : esc(p.title);
       return '<li><span class="title">' + t + (p.number ? ' <span class="num">#' + esc(p.number) + "</span>" : "") +
-        '</span><span class="authors">' + p.authors.map(function (a) { return a === p.speaker ? "<b>" + esc(a) + "</b>" : esc(a); }).join(", ") + "</span>" + (talk ? talkLine(p.talk) : "") + "</li>";
+        '</span><span class="authors">' + p.authors.map(function (a) { return a === p.speaker ? '<b class="speaker">' + esc(a) + "</b>" : esc(a); }).join(", ") + "</span>" + (talk ? talkLine(p.talk) : "") + "</li>";
     }).join("") + "</ul>";
   }
   function invitedList(list) {
