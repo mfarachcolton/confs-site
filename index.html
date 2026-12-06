@@ -290,7 +290,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     return '<ul class="papers">' + list.map(function (p) {
       var t = p.url ? '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + esc(p.title) + "</a>" : esc(p.title);
       return '<li><span class="title">' + t + (p.number ? ' <span class="num">#' + esc(p.number) + "</span>" : "") +
-        '</span><span class="authors">' + esc(p.authors.join(", ")) + "</span>" + (talk ? talkLine(p.talk) : "") + "</li>";
+        '</span><span class="authors">' + p.authors.map(function (a) { return a === p.speaker ? "<b>" + esc(a) + "</b>" : esc(a); }).join(", ") + "</span>" + (talk ? talkLine(p.talk) : "") + "</li>";
     }).join("") + "</ul>";
   }
   function invitedList(list) {
