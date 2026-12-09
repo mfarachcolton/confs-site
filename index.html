@@ -319,11 +319,28 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
       parts.join('<span class="gap"></span>') + "</td></tr>";
   }
   function endDate(r) { var m = String(r || "").match(/\d{4}-\d{2}-\d{2}/g); return m ? parse(m[m.length - 1]) : null; }
+  // Talks (invited and papers) in chronological order once dated (user, 2026-12-09); undated ones keep their order, after the dated.
+  function talkTime(t) {
+    if (!t || !t.date) return Infinity;
+    var ms = parse(t.date).getTime(), m = String(t.time || "").match(/(\d{1,2}):(\d{2})\s*([ap])\.?m/i);
+    if (m) ms += ((+m[1] % 12) + (m[3].toLowerCase() === "p" ? 12 : 0)) * 36e5 + (+m[2]) * 6e4;
+    return ms;
+  }
+  function talksInOrder(c) {
+    var items = (c.invited || []).map(function (v, i) { return { inv: true, x: v, i: i }; })
+      .concat((c.papers || []).map(function (p, i) { return { inv: false, x: p, i: 1000 + i }; }));
+    items.sort(function (a, b) { var ta = talkTime(a.x.talk), tb = talkTime(b.x.talk); return ta === tb ? a.i - b.i : ta < tb ? -1 : 1; });
+    var out = "", run = [], inv = null;
+    function flush() { if (run.length) out += inv ? invitedList(run) : paperList(run, true); run = []; }
+    items.forEach(function (it) { if (it.inv !== inv) { flush(); inv = it.inv; } run.push(it.x); });
+    flush();
+    return out;
+  }
   function mineRow(c) {
     return '<tr class="mine-row">' +
       '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
         (c.papers && c.papers.length ? "" : '<span class="mine">Invited talk</span>') + '<span class="full">' + esc(c.full_name) + "</span></td>" +
-      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + invitedList(c.invited) + paperList(c.papers || [], true) + "</td>" +
+      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + talksInOrder(c) + "</td>" +
       '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" + hotelCell(c) +
       '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
   }
