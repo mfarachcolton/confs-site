@@ -471,12 +471,17 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
       var rows = shown.filter(function (c) { return showHidden || !isHidden(c); });
       function fill(id, list) { document.querySelector("#" + id + " tbody").innerHTML = list.map(function (c) { return row(c, now, isHidden(c), true); }).join(""); }
       // In the second table, an earlier cycle of an edition is hidden unless I submitted to it.
+      // A conference I've submitted to, with nothing still planned there, goes to Trips right away,
+      // before its deadline passes (user, 2026-12-11).
+      function doneEarly(c) {
+        return parse(c.deadline) >= now && c.my_submissions && c.my_submissions.length && !(c.my_planned && c.my_planned.length);
+      }
       function closedOk(c) {
         var subs = c.my_submissions && c.my_submissions.length;
-        return parse(c.deadline) < now && (subs || !(c.rolling || c.cycle < c.cycles));
+        return doneEarly(c) || (parse(c.deadline) < now && (subs || !(c.rolling || c.cycle < c.cycles)));
       }
       var closed = rows.filter(closedOk);
-      var open = rows.filter(function (c) { return parse(c.deadline) >= now; });
+      var open = rows.filter(function (c) { return parse(c.deadline) >= now && !doneEarly(c); });
       // Keep only the selected upcoming row of each rolling series.
       var rollList = {};
       open.forEach(function (c) { if (c.rolling) (rollList[c.acronym] = rollList[c.acronym] || []).push(c); });
