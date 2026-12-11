@@ -336,11 +336,18 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     flush();
     return out;
   }
-  function mineRow(c) {
-    return '<tr class="mine-row">' +
+  // subs: this edition's other cycles where I have submissions pending (e.g. PODS cycle 2 after a cycle-1
+  // acceptance); they go in the same row, so an edition appears once on Trips (user, 2026-12-11).
+  function mineRow(c, subs) {
+    subs = subs || [];
+    var extra = subs.map(function (s) {
+      return '<span class="gap"></span><span class="kind">Submissions' + (s.cycle ? " (cycle " + s.cycle + ")" : "") +
+        (s.notification ? " · notification " + fmt(s.notification) : "") + "</span>" + paperList(s.my_submissions);
+    }).join("");
+    return '<tr class="mine-row"' + (subs.length ? ' id="' + rowId(subs[0].acronym, subs[0].year, subs[0].cycle) + '"' : "") + ">" +
       '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
         (c.papers && c.papers.length ? "" : '<span class="mine">Invited talk</span>') + '<span class="full">' + esc(c.full_name) + "</span></td>" +
-      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + talksInOrder(c) + "</td>" +
+      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + talksInOrder(c) + extra + "</td>" +
       '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" + hotelCell(c) +
       '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
   }
@@ -481,6 +488,11 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
         return doneEarly(c) || (parse(c.deadline) < now && (subs || !(c.rolling || c.cycle < c.cycles)));
       }
       var closed = rows.filter(closedOk);
+      var mergeInto = mine.map(function (m) {
+        return closed.filter(function (c) { return c.acronym === m.acronym && String(c.year) === String(m.year) && c.my_submissions && c.my_submissions.length; });
+      });
+      var merged = [].concat.apply([], mergeInto);
+      closed = closed.filter(function (c) { return merged.indexOf(c) < 0; });
       var open = rows.filter(function (c) { return parse(c.deadline) >= now && !doneEarly(c); });
       // Keep only the selected upcoming row of each rolling series.
       var rollList = {};
@@ -515,7 +527,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
         '<tr><td colspan="6">No planned submissions.</td></tr>';
       document.querySelectorAll("#planned tr[id]").forEach(function (r) { r.removeAttribute("id"); });   // ids stay unique
       buildNav(rows.filter(function (c) { return parse(c.deadline) >= now; }), closed);
-      document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(mineRow).join(""));
+      document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(function (m, i) { return mineRow(m, mergeInto[i]); }).join(""));
       document.getElementById("closed").hidden = document.getElementById("closed-h").hidden = !(closed.length || mine.length);
       var n = shown.filter(isHidden).length, bar = document.getElementById("hidden-bar");
       if (!n) showHidden = false;
