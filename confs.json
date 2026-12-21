@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "public": true,
   "conferences": [
     {
@@ -768,6 +768,25 @@
       "status": "estimated",
       "source": "https://iclr.cc/Conferences/2027/Dates",
       "notes": "Projected from ICLR 2027.",
+      "cycle": 1,
+      "cycles": 1
+    },
+    {
+      "acronym": "ICLR",
+      "full_name": "International Conference on Learning Representations",
+      "year": 2029,
+      "url": "https://iclr.cc/",
+      "deadline": "2028-09-26",
+      "deadline_tz": "7:59 am EDT",
+      "abstract_deadline": "2028-09-19",
+      "abstract_tz": "7:59 am EDT",
+      "rebuttal": "2028-11-05 to 2028-11-18",
+      "notification": "2028-12-16",
+      "conf_dates": null,
+      "location": null,
+      "status": "estimated",
+      "source": "https://iclr.cc/Conferences/2027/Dates",
+      "notes": "Projected from ICLR 2028 (itself an estimate).",
       "cycle": 1,
       "cycles": 1
     },
