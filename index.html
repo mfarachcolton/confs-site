@@ -215,7 +215,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     return MONTHS[a.getUTCMonth()] + " " + a.getUTCDate() + " – " + MONTHS[b.getUTCMonth()] + " " + b.getUTCDate() + ", " + b.getUTCFullYear();
   }
   // Theory vs. applied split of the upcoming-deadlines table; any series not listed here is applied.
-  var THEORY = ["STOC","FOCS","SODA","SOSA","ICALP","ESA","ITCS","LATIN","COLT","PODC","SPAA","PODS"];
+  var THEORY = ["STOC","FOCS","SODA","SOSA","ICALP","ESA","ITCS","LATIN","COLT","PODC","SPAA","PODS","APPROX"];
   function area(c) { return THEORY.indexOf(c.acronym) >= 0 ? "theory" : "applied"; }
   var AREAS = ["theory", "applied"];
   function keep(c) { return !!(c.pc || (c.my_submissions && c.my_submissions.length) || (c.my_planned && c.my_planned.length)); }
