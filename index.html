@@ -60,6 +60,9 @@ td.conf a.last { font: 600 11px/1.5 var(--sans); text-decoration: none; }
 a.last:hover { text-decoration: underline; }
 tr.flash td { background: var(--soon-soft); transition: background 1.5s; }
 .last { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--soon); background: var(--soon-soft); border-radius: 4px; padding: 0 5px; margin-left: 6px; white-space: nowrap; }
+.limit { font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--muted); border: 1px solid var(--rule); border-radius: 4px; padding: 0 5px; margin-left: 6px; white-space: nowrap; }
+.limit.full, .limit.over { color: var(--soon); border-color: var(--soon); }
+.limit.over { background: var(--soon-soft); }
 .mine { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); border-radius: 4px; padding: 0 5px; margin-left: 6px; }
 .papers { margin: 0; padding: 0; list-style: none; }
 .papers li + li { margin-top: 10px; }
@@ -255,6 +258,28 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     return '<a class="last" href="#' + id + '" data-goto="' + id + '" title="' + title + " — go to the " +
       (c.cycle < c.cycles ? "next cycle" : "next edition") + '">' + label + "</a>";
   }
+  // Per-author submission limits with my count, e.g. "Max 2/3", "Frac 0.38/2.5" (user, 2026-12-24).
+  var allData = null;
+  function limitBadges(c) {
+    if (!c.limits || !allData || allData.public) return "";
+    function num(x) { return String(Math.round(x * 100) / 100); }
+    return c.limits.map(function (l) {
+      var ed = l.per === "edition", papers = [];
+      (ed ? allData.conferences.filter(function (o) { return o.acronym === c.acronym && String(o.year) === String(c.year); }) : [c])
+        .forEach(function (o) { papers = papers.concat(o.my_planned || [], o.my_submissions || []); });
+      if (ed) (allData.my_papers || []).forEach(function (o) {
+        if (o.acronym === c.acronym && String(o.year) === String(c.year)) papers = papers.concat(o.papers || []);
+      });
+      var n = papers.reduce(function (s, p) {
+        return s + (l.kind === "frac" ? 1 / p.authors.length : l.kind === "lead" ? (p.lead ? 1 : 0) : 1);
+      }, l.used || 0);
+      var name = { max: "Max", frac: "Frac", lead: "Lead" }[l.kind];
+      var what = { max: "papers per author", frac: "papers per author, each counted as 1/number of authors", lead: "papers per corresponding author" }[l.kind];
+      return '<span class="limit' + (n > l.limit + 1e-9 ? " over" : n > l.limit - 1e-9 ? " full" : "") + '" title="At most ' + l.limit + " " + what +
+        (ed ? ", all cycles together" : c.cycles > 1 ? ", in this cycle" : "") + ". I'm at " + num(n) + ', counting planned papers.">' +
+        name + " " + num(n) + "/" + l.limit + (ed ? " all cycles" : "") + "</span>";
+    }).join("");
+  }
   function row(c, now, isHidden, closed) {
     var est = c.status === "estimated";
     function left(d) {
@@ -277,7 +302,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
       '<button type="button" class="hide-btn" data-key="' + esc(key(c)) + '">' + (isHidden ? "Unhide" : "Hide") + "</button>" : "";
     return '<tr id="' + rowId(c.acronym, c.year, c.cycle) + '" class="' + (est ? "estimated" : "") + (isHidden ? " is-hidden" : "") + '">' +
       '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
-        (est ? '<span class="est">est.</span>' : "") + cycleBadge(c) + (c.pc ? '<span class="mine">On PC</span>' : "") + '<span class="full">' + (c.pc && c.pc !== "PC member" ? esc(c.pc) + " · " : "") + esc(c.full_name) + "</span>" + btn + "</td>" +
+        (est ? '<span class="est">est.</span>' : "") + cycleBadge(c) + limitBadges(c) + (c.pc ? '<span class="mine">On PC</span>' : "") + '<span class="full">' + (c.pc && c.pc !== "PC member" ? esc(c.pc) + " · " : "") + esc(c.full_name) + "</span>" + btn + "</td>" +
       (closed ? "" : '<td class="dl date" data-label="Deadline">' + deadlines + "</td>") +
       '<td class="rb date" data-label="Rebuttal"><span class="d">' + range(c.rebuttal) + "</span></td>" +
       '<td class="nt date" data-label="Notification"><span class="d">' + (c.notification ?
@@ -352,6 +377,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
       '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
   }
   fetch("confs.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (data) {
+    allData = data;
     var now = today();
     var mine = (data.my_papers || []).filter(function (c) { var e = endDate(c.conf_dates); return !e || e >= now; })
       .sort(function (a, b) { return (endDate(a.conf_dates) || 0) - (endDate(b.conf_dates) || 0); });
