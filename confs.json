@@ -19,9 +19,7 @@
       "source": "https://focs.computer.org/2026/",
       "notes": "No FOCS 2027 site yet; links to FOCS 2026. Location and dates from the FOCS 2026 organizers' email to attendees (Nov 2026): \"next year in San Diego, California for FOCS 2027 November 8-11, 2027\". Not yet on an official FOCS 2027 page.",
       "cycle": 1,
-      "cycles": 1,
-      "pc_may_submit": true,
-      "pc_may_submit_source": "User, 2026-12-25: PC members can submit to FOCS 2027."
+      "cycles": 1
     },
     {
       "acronym": "SODA",
