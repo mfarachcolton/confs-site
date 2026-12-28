@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "public": true,
   "conferences": [
     {
@@ -17,7 +17,7 @@
       "location": "San Diego, CA",
       "status": "estimated",
       "source": "https://focs.computer.org/2026/",
-      "notes": "No FOCS 2027 site yet; links to FOCS 2026. Location and dates from the FOCS 2026 organizers' email to attendees (Nov 2026): \"next year in San Diego, California for FOCS 2027 November 8-11, 2027\". Not yet on an official FOCS 2027 page.",
+      "notes": "No FOCS 2027 site yet; links to FOCS 2026, whose deadline is projected here. Location and dates are official: FOCS 2026 business meeting slides (https://www.cs.columbia.edu/~rocco/FOCS2026-Business-Meeting.pdf): November 8-11, 2027, Hyatt Regency La Jolla, San Diego, with optional workshops November 12.",
       "cycle": 1,
       "cycles": 1
     },
@@ -74,7 +74,7 @@
       "location": null,
       "status": "estimated",
       "source": "https://algo-conference.org/2026/esa/",
-      "notes": "No ALGO 2027 site yet; links to ESA 2026.",
+      "notes": "The ALGO 2027 site (https://algo-conference.org/2027/) is still an empty placeholder; links to ESA 2026. No location or conference dates found yet.",
       "cycle": 1,
       "cycles": 1
     },
@@ -444,27 +444,8 @@
       "full_name": "ACM International Conference on Architectural Support for Programming Languages and Operating Systems",
       "year": 2028,
       "url": "https://www.asplos-conference.org/",
-      "deadline": "2027-04-16",
-      "deadline_tz": "7:59 am EDT · April",
-      "abstract_deadline": null,
-      "abstract_tz": null,
-      "rebuttal": "2027-07-06 to 2027-07-09",
-      "notification": "2027-07-27",
-      "conf_dates": null,
-      "location": null,
-      "status": "estimated",
-      "source": "Projected from ASPLOS 2027 (https://www.asplos-conference.org/asplos2027/cfp/)",
-      "notes": "ASPLOS 2028 not posted yet; dates projected from the 2027 April cycle.",
-      "cycle": 1,
-      "cycles": 2
-    },
-    {
-      "acronym": "ASPLOS",
-      "full_name": "ACM International Conference on Architectural Support for Programming Languages and Operating Systems",
-      "year": 2028,
-      "url": "https://www.asplos-conference.org/",
       "deadline": "2027-09-10",
-      "deadline_tz": "7:59 am EDT · September",
+      "deadline_tz": "7:59 am EDT",
       "abstract_deadline": null,
       "abstract_tz": null,
       "rebuttal": "2027-12-01 to 2027-12-04",
@@ -473,9 +454,28 @@
       "location": null,
       "status": "estimated",
       "source": "Projected from ASPLOS 2027 (https://www.asplos-conference.org/asplos2027/cfp/)",
-      "notes": "ASPLOS 2028 not posted yet; dates projected from the 2027 September cycle.",
-      "cycle": 2,
-      "cycles": 2
+      "notes": "No ASPLOS 2028 call yet. The ASPLOS Steering Committee says 2028 goes back to a single annual deadline, keeping revise-and-resubmit (https://www.sigarch.org/back-to-the-future-why-asplos-is-re-evaluating-the-multi-deadline-experiment/, 2026-11-24), but gives no date. Dates here are projected from the ASPLOS 2027 September cycle, so the real deadline could be months earlier or later.",
+      "cycle": 1,
+      "cycles": 1
+    },
+    {
+      "acronym": "ASPLOS",
+      "full_name": "ACM International Conference on Architectural Support for Programming Languages and Operating Systems",
+      "year": 2029,
+      "url": "https://www.asplos-conference.org/",
+      "deadline": "2028-09-10",
+      "deadline_tz": "7:59 am EDT",
+      "abstract_deadline": null,
+      "abstract_tz": null,
+      "rebuttal": "2028-12-01 to 2028-12-04",
+      "notification": "2028-12-21",
+      "conf_dates": null,
+      "location": null,
+      "status": "estimated",
+      "source": "Projected from ASPLOS 2028 (itself an estimate)",
+      "notes": "Projected from ASPLOS 2028 (itself an estimate); single annual deadline assumed to continue.",
+      "cycle": 1,
+      "cycles": 1
     },
     {
       "acronym": "STOC",
