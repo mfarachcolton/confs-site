@@ -131,7 +131,7 @@ tr[id] { scroll-margin-top: 64px; }
   td.hotel > * { grid-column: 2; }
   td.hotel .sub { display: block; margin-left: 0; }
 }
-/* Embedded in the console (index.html?part=planned|theory|applied|closed): one part at a time, no site header. */
+/* Embedded in the console (index.html?part=planned|theory|applied|closed|submitted): one part at a time, no site header. */
 body[data-part] > header, body[data-part] main > h1 { display: none !important; }
 body[data-part="theory"] #h-applied, body[data-part="theory"] #upcoming-applied,
 body[data-part="applied"] #h-theory, body[data-part="applied"] #upcoming-theory,
@@ -139,7 +139,12 @@ body[data-part="theory"] #closed-h, body[data-part="theory"] #closed,
 body[data-part="applied"] #closed-h, body[data-part="applied"] #closed,
 body[data-part="closed"] #h-theory, body[data-part="closed"] #upcoming-theory,
 body[data-part="closed"] #h-applied, body[data-part="closed"] #upcoming-applied,
-body[data-part="closed"] .legend { display: none !important; }
+body[data-part="closed"] .legend,
+body:not([data-part="submitted"])[data-part] #submitted-h, body:not([data-part="submitted"])[data-part] #submitted,
+body[data-part="submitted"] #h-theory, body[data-part="submitted"] #upcoming-theory,
+body[data-part="submitted"] #h-applied, body[data-part="submitted"] #upcoming-applied,
+body[data-part="submitted"] #closed-h, body[data-part="submitted"] #closed,
+body[data-part="submitted"] .legend { display: none !important; }
 body:not([data-part="planned"]) #planned-h, body:not([data-part="planned"]) #planned,
 body[data-part="planned"] #h-theory, body[data-part="planned"] #upcoming-theory,
 body[data-part="planned"] #h-applied, body[data-part="planned"] #upcoming-applied,
@@ -185,6 +190,11 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     <thead><tr><th>Conference</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Hotel</th><th>Conference dates</th></tr></thead>
     <tbody></tbody>
   </table>
+  <h2 id="submitted-h" hidden>Submitted</h2>
+  <table id="submitted" hidden>
+    <thead><tr><th>Conference</th><th>Rebuttal</th><th>Notification</th><th>Location</th><th>Hotel</th><th>Conference dates</th></tr></thead>
+    <tbody></tbody>
+  </table>
   <p id="hidden-bar" hidden></p>
 </main>
 <div class="wrap"><footer id="updated">Loading…</footer></div>
@@ -196,7 +206,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
   function fmt(d) { var x = parse(d); return x ? MONTHS[x.getUTCMonth()] + " " + x.getUTCDate() + ", " + x.getUTCFullYear() : "—"; }
   // Console embedding: show one part; jumps into another part switch to it and tell the console's tabs.
   var qp = new URLSearchParams(location.search).get("part");
-  if (["planned", "theory", "applied", "closed"].indexOf(qp) >= 0) {
+  if (["planned", "theory", "applied", "closed", "submitted"].indexOf(qp) >= 0) {
     document.body.setAttribute("data-part", qp);
     var bt = document.createElement("base"); bt.target = "_blank"; document.head.appendChild(bt);   // links leave the frame
   }
@@ -361,18 +371,11 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
     flush();
     return out;
   }
-  // subs: this edition's other cycles where I have submissions pending (e.g. PODS cycle 2 after a cycle-1
-  // acceptance); they go in the same row, so an edition appears once on Trips (user, 2026-12-11).
-  function mineRow(c, subs) {
-    subs = subs || [];
-    var extra = subs.map(function (s) {
-      return '<span class="gap"></span><span class="kind">Submissions' + (s.cycle ? " (cycle " + s.cycle + ")" : "") +
-        (s.notification ? " · notification " + fmt(s.notification) : "") + "</span>" + paperList(s.my_submissions);
-    }).join("");
-    return '<tr class="mine-row"' + (subs.length ? ' id="' + rowId(subs[0].acronym, subs[0].year, subs[0].cycle) + '"' : "") + ">" +
+  function mineRow(c) {
+    return '<tr class="mine-row">' +
       '<td class="conf"><a href="' + esc(c.url) + '" target="_blank" rel="noopener">' + esc(c.acronym) + " " + esc(c.year) + "</a>" +
         (c.papers && c.papers.length ? "" : '<span class="mine">Invited talk</span>') + '<span class="full">' + esc(c.full_name) + "</span></td>" +
-      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + talksInOrder(c) + extra + "</td>" +
+      '<td class="pp" colspan="2" data-label="' + (c.papers && c.papers.length ? "Papers" : "Talk") + '">' + talksInOrder(c) + "</td>" +
       '<td data-label="Location">' + (c.location ? esc(c.location) : "TBA") + "</td>" + hotelCell(c) +
       '<td class="date" data-label="Dates">' + range(c.conf_dates) + "</td></tr>";
   }
@@ -475,19 +478,22 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
       });
       rowsToFlash.forEach(function (x) { x.classList.add("flash"); setTimeout(function () { x.classList.remove("flash"); }, 1600); });
     }
-    // Show the second-table rows whose notification falls in month k.
+    // Show the Submitted or Trips rows whose notification falls in month k.
+    function notifRows(sel, k) {
+      return Array.prototype.filter.call(document.querySelectorAll(sel + " tr[id]"), function (r) {
+        var c = targets[r.id]; return c && c.notification && monthKey(c.notification) === k;
+      });
+    }
     function jumpNotif(k) {
-      showPart("closed");
+      showPart(notifRows("#submitted", k).length ? "submitted" : "closed");
       activeMonth = "n" + k;
       render();
       document.querySelectorAll("#months .m").forEach(function (m) {
         m.classList.toggle("active", m.getAttribute("data-m") === activeMonth);
         if (m.getAttribute("data-m") === activeMonth) m.scrollIntoView({ block: "nearest", inline: "center" });
       });
-      var hits = [];
-      document.querySelectorAll("#closed tr[id]").forEach(function (r) {
-        var c = targets[r.id]; if (c && c.notification && monthKey(c.notification) === k) hits.push(r);
-      });
+      var hits = notifRows("#submitted", k);
+      if (!hits.length) hits = notifRows("#closed", k);
       if (!hits.length) return;
       hits[0].scrollIntoView({ block: "start" });
       hits.forEach(function (x) { x.classList.add("flash"); setTimeout(function () { x.classList.remove("flash"); }, 1600); });
@@ -514,11 +520,12 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
         return doneEarly(c) || (parse(c.deadline) < now && (subs || !(c.rolling || c.cycle < c.cycles)));
       }
       var closed = rows.filter(closedOk);
-      var mergeInto = mine.map(function (m) {
-        return closed.filter(function (c) { return c.acronym === m.acronym && String(c.year) === String(m.year) && c.my_submissions && c.my_submissions.length; });
-      });
-      var merged = [].concat.apply([], mergeInto);
-      closed = closed.filter(function (c) { return merged.indexOf(c) < 0; });
+      // Submitted papers awaiting a decision have their own section (the console's Submitted tab), not Trips
+      // (user, 2027-01-01).
+      function hasSubs(c) { return !!(c.my_submissions && c.my_submissions.length); }
+      var submitted = rows.filter(hasSubs)
+        .sort(function (a, b) { return (parse(a.notification) || Infinity) - (parse(b.notification) || Infinity); });
+      closed = closed.filter(function (c) { return !hasSubs(c); });
       var open = rows.filter(function (c) { return parse(c.deadline) >= now && !doneEarly(c); });
       // Keep only the selected upcoming row of each rolling series.
       var rollList = {};
@@ -547,13 +554,19 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
         t.hidden = document.getElementById("h-" + a).hidden = !inArea.length;
       });
       fill("closed", closed);
+      fill("submitted", submitted.map(function (c) { return Object.assign({}, c, { my_planned: [] }); }));   // only what is in
+      submitted.forEach(function (c) {   // still open for my other papers: that row keeps the id
+        var r = parse(c.deadline) >= now && !doneEarly(c) && document.querySelector("#submitted #" + rowId(c.acronym, c.year, c.cycle));
+        if (r) r.removeAttribute("id");
+      });
+      document.getElementById("submitted").hidden = document.getElementById("submitted-h").hidden = !submitted.length;
       // Console "Deadlines" tab: every conference with a planned submission, theory and applied together.
       var pl = shown.filter(function (c) { return c.my_planned && c.my_planned.length; });
       document.querySelector("#planned tbody").innerHTML = pl.length ? pl.map(function (c) { return row(c, now, false); }).join("") :
         '<tr><td colspan="6">No planned submissions.</td></tr>';
       document.querySelectorAll("#planned tr[id]").forEach(function (r) { r.removeAttribute("id"); });   // ids stay unique
-      buildNav(rows.filter(function (c) { return parse(c.deadline) >= now; }), closed);
-      document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(function (m, i) { return mineRow(m, mergeInto[i]); }).join(""));
+      buildNav(rows.filter(function (c) { return parse(c.deadline) >= now; }), closed.concat(submitted));
+      document.querySelector("#closed tbody").insertAdjacentHTML("afterbegin", mine.map(mineRow).join(""));
       document.getElementById("closed").hidden = document.getElementById("closed-h").hidden = !(closed.length || mine.length);
       var n = shown.filter(isHidden).length, bar = document.getElementById("hidden-bar");
       if (!n) showHidden = false;
@@ -597,7 +610,7 @@ body[data-part="planned"] #closed-h, body[data-part="planned"] #closed { display
         var t = targets[g];
         if (t && isHidden(t)) showHidden = true;
         if (t && parse(t.deadline) > horizon) setLater(area(t), true);
-        if (t) showPart(parse(t.deadline) >= now ? area(t) : "closed");
+        if (t) showPart(parse(t.deadline) >= now ? area(t) : t.my_submissions && t.my_submissions.length ? "submitted" : "closed");
         render();
         var el = document.getElementById(g);
         if (el) {
